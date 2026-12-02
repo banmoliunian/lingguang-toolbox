@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="灵光工具台：一个可以不断长大的个人工具台。">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#202b27">
+  <title>灵光工具台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23df6a3d'/%3E%3Cpath d='M32 10c1.5 12.4 4.5 19.3 10.3 22.4 2 .9 4.3 1.6 6.7 2-11.4 1.5-16.6 6.9-18.1 19.3-.4 2.4-.9 2.4-1.3 0-1.5-12.4-6.7-17.8-18.1-19.3 2.4-.4 4.7-1.1 6.7-2C24.2 29.3 27.2 22.4 28.7 10c.3-2.4 1.1-2.4 1.5 0Z' fill='%23fff8ec'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // 尽早应用主题，避免页面闪白
+    (function () {
+      try {
+        var raw = localStorage.getItem('lingguang.theme');
+        var preference = raw ? JSON.parse(raw) : 'auto';
+        var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var dark = preference === 'dark' || ((preference === 'auto' || !preference) && systemDark);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <div class="sidebar__brand">
+        <a class="brand" href="#/" aria-label="灵光工具台首页">
+          <span class="brand__mark" data-icon="spark"></span>
+          <span class="brand__text">
+            <strong>灵光</strong>
+            <small>PERSONAL TOOLBOX</small>
+          </span>
+        </a>
+        <button class="icon-btn sidebar__close" id="sidebar-close" type="button" aria-label="关闭导航">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+
+      <nav class="side-nav" aria-label="工作台">
+        <p class="side-label">工作台</p>
+        <a class="nav-item" href="#/" data-nav="home">
+          <span class="nav-icon" data-icon="grid"></span>
+          <span class="nav-text">全部工具</span>
+          <span class="nav-count" id="nav-all-count">0</span>
+        </a>
+        <a class="nav-item" href="#/favorites" data-nav="favorites">
+          <span class="nav-icon" data-icon="star"></span>
+          <span class="nav-text">我的收藏</span>
+          <span class="nav-count" id="nav-favorite-count">0</span>
+        </a>
+        <a class="nav-item" href="#/recent" data-nav="recent">
+          <span class="nav-icon" data-icon="history"></span>
+          <span class="nav-text">最近使用</span>
+        </a>
+      </nav>
+
+      <div class="side-group">
+        <p class="side-label">分类</p>
+        <div class="category-nav" id="category-nav"></div>
+      </div>
+
+      <div class="sidebar__foot">
+        <div class="offline-note"><span class="status-dot"></span>本地存储 · 离线可用</div>
+        <a class="side-link" href="#/guide">
+          <span class="nav-icon" data-icon="book"></span>
+          <span>扩展指南</span>
+          <span class="side-link__arrow" data-icon="arrowUpRight"></span>
+        </a>
+        <button class="side-link theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅色主题">
+          <span class="theme-icon theme-icon--moon" data-icon="moon"></span>
+          <span class="theme-icon theme-icon--sun" data-icon="sun"></span>
+          <span id="theme-label">深色模式</span>
+        </button>
+        <p class="version">v1.0.0 · MADE FOR IDEAS</p>
+      </div>
+    </aside>
+
+    <button class="drawer-scrim" id="drawer-scrim" type="button" aria-label="关闭导航" tabindex="-1"></button>
+
+    <main class="main" id="main">
+      <header class="topbar">
+        <div class="topbar__left">
+          <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="打开导航" aria-controls="sidebar" aria-expanded="false">
+            <span data-icon="menu"></span>
+          </button>
+          <button class="icon-btn back-btn" id="back-button" type="button" aria-label="返回" hidden>
+            <span data-icon="chevronLeft"></span>
+          </button>
+          <div class="page-heading">
+            <p class="eyebrow" id="page-eyebrow">PERSONAL WORKBENCH</p>
+            <h1 id="page-title">工具台</h1>
+          </div>
+        </div>
+        <div class="topbar__right">
+          <button class="search-trigger" id="search-trigger" type="button" aria-label="搜索工具">
+            <span class="search-trigger__icon" data-icon="search"></span>
+            <span class="search-trigger__label">搜索工具</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <a class="btn btn--primary topbar__new" href="#/guide">
+            <span data-icon="plus"></span>
+            <span>新工具</span>
+          </a>
+        </div>
+      </header>
+
+      <div class="view" id="view"></div>
+    </main>
+  </div>
+
+  <div class="command-layer" id="command-layer" hidden>
+    <button class="command-backdrop" type="button" data-close-command aria-label="关闭搜索" tabindex="-1"></button>
+    <section class="command" role="dialog" aria-modal="true" aria-labelledby="command-title">
+      <h2 class="sr-only" id="command-title">搜索工具</h2>
+      <div class="command__search">
+        <span class="command__search-icon" data-icon="search"></span>
+        <input id="command-input" type="text" placeholder="搜索工具或操作…" autocomplete="off" spellcheck="false"
+          aria-controls="command-results" aria-autocomplete="list" aria-expanded="true">
+        <kbd>Esc</kbd>
+      </div>
+      <div class="command__results" id="command-results" role="listbox" aria-label="搜索结果"></div>
+      <footer class="command__footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+        <span><kbd>↵</kbd> 打开</span>
+        <span class="command__footer-brand">灵光 · 本地工作台</span>
+      </footer>
+    </section>
+  </div>
+
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">灵光工具台需要 JavaScript 才能运行。请在浏览器中启用 JavaScript 后刷新页面。</div>
+  </noscript>
+
+  <!-- 基础能力 -->
+  <script src="js/config.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/toolbox.js"></script>
+
+  <!-- ==================== 工具列表 ====================
+       新增工具时，在下面加一行 <script src="tools/你的工具.js"></script>
+  ==================================================== -->
+  <script src="tools/idea-inbox.js"></script>
+  <script src="tools/data/mard-palette.js"></script>
+  <script src="tools/perler-workbench.js"></script>
+  <script src="tools/savings-jar.js"></script>
+
+  <!-- 应用入口（必须最后加载） -->
+  <script src="js/app.js"></script>
+</body>
+</html>

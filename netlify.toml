@@ -1,0 +1,12 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/analyze-image"
+  to = "/.netlify/functions/analyze-image"
+  status = 200
+  force = true
